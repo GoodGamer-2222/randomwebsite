@@ -1,106 +1,181 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Neon Overdrive</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlas — Procedural World Generator</title>
 <style>
-:root{color-scheme:dark;--bg:#080d18;--panel:#111b2c;--line:#293952;--cyan:#55e6ff;--pink:#ff4f9a;--text:#edf5ff;--muted:#9fb0c8}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#172644,#080d18 65%);color:var(--text);font:15px system-ui,Segoe UI,sans-serif;min-height:100vh}
-header{padding:18px 5vw 8px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.logo{font-weight:900;letter-spacing:.12em}.logo span{color:var(--cyan)}.hint{color:var(--muted);font-size:12px}
-main{width:min(1000px,94vw);margin:12px auto 35px;display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:14px}
-.gamebox,.side{background:#0c1423;border:1px solid var(--line);border-radius:15px;overflow:hidden;box-shadow:0 18px 50px #0005}
-canvas{display:block;width:100%;height:auto;aspect-ratio:800/560;background:#080e19;touch-action:none}
-.side{padding:17px}.stat{padding:11px 0;border-bottom:1px solid var(--line)}.stat small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.12em}.stat b{font-size:25px}
-h2{font-size:14px;margin:18px 0 8px}p{font-size:12px;line-height:1.55;color:var(--muted)}
-button{border:0;border-radius:9px;padding:11px 13px;background:var(--cyan);color:#07101c;font-weight:800;cursor:pointer;width:100%;margin-top:10px}
-button.secondary{background:#24354e;color:var(--text)}button:focus-visible{outline:3px solid white;outline-offset:2px}
-.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:14px}
-.controls button{margin:0;background:#1a2b42;color:white;font-size:18px;padding:13px 0;touch-action:none;user-select:none}
-.controls button.fire{background:#51233f;color:#ffd8e8}
-.overlay{position:fixed;inset:0;display:grid;place-items:center;background:#030711c9;padding:20px;z-index:2}
-.dialog{width:min(420px,100%);background:#111d30;border:1px solid #39516e;border-radius:17px;padding:25px;text-align:center;box-shadow:0 20px 80px #0009}
-.dialog h1{font-size:34px;margin:0 0 8px;letter-spacing:-.04em}.dialog p{font-size:14px}.dialog button{max-width:240px}
-.hide{display:none!important}
-@media(max-width:760px){main{grid-template-columns:1fr}.side{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.side h2,.side p,.side .controls,.side button{grid-column:1/-1}.stat{border:0}.stat b{font-size:20px}}
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121e30;--panel2:#17263b;--line:#2b405c;--text:#edf4ff;--muted:#9fb1c9;--accent:#7dd3fc;--gold:#f5c66b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#203553 0,#0b1220 55%);color:var(--text);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:22px max(4vw,18px) 17px;border-bottom:1px solid #263750;background:#0b1422cc}
+.brand{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);font-weight:800}
+h1{font-size:clamp(28px,4vw,42px);letter-spacing:-.045em;margin:5px 0 2px}header p{margin:0;color:var(--muted)}
+main{width:min(1380px,94vw);margin:20px auto 45px;display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px;align-items:start}
+.panel{background:linear-gradient(160deg,#15243a,#101a2a);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 14px 40px #0003}
+.maphead{padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.viewbtn{padding:7px 11px;font-size:12px}.driveHud{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 15px;background:#0b1524;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}.driveHud b{color:var(--accent)}.driveHelp{padding:10px 15px;color:var(--muted);font-size:11px;border-top:1px solid var(--line)}#driveCanvas{cursor:crosshair} .driveControls{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:10px 14px;border-top:1px solid var(--line)}.driveControls button{padding:10px 0;touch-action:none;user-select:none}.driveControls button:nth-child(2){grid-column:2}.driveControls button:nth-child(3){grid-column:1}.driveControls button:nth-child(4){grid-column:3}.driveControls button:nth-child(5){grid-column:2}
+.maphead strong{font-size:14px}.maphead span{color:var(--muted);font-size:12px}
+.canvaswrap{position:relative;background:#09111c;overflow:hidden}
+canvas{display:block;width:100%;height:auto;aspect-ratio:960/640;cursor:grab;touch-action:none}
+canvas.dragging{cursor:grabbing}
+.mapfoot{padding:10px 15px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:11px}
+.side{padding:17px}.side h2{font-size:15px;margin:0 0 12px}.group{padding-bottom:16px;margin-bottom:15px;border-bottom:1px solid var(--line)}.group:last-child{border:0;margin:0;padding:0}
+label{display:flex;justify-content:space-between;gap:10px;color:#dce8f8;font-size:12px;margin:11px 0 6px}label output{color:var(--accent);font-variant-numeric:tabular-nums}
+select,input[type=text]{width:100%;background:#0b1524;border:1px solid #354b68;color:var(--text);padding:9px 10px;border-radius:8px;font:inherit}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.checks label{justify-content:flex-start;align-items:center;margin:0;color:var(--muted)}input[type=checkbox]{accent-color:var(--accent)}
+button{border:1px solid #3a5474;background:#1c304a;color:var(--text);border-radius:8px;padding:10px 12px;font-weight:700;cursor:pointer}
+button:hover{border-color:var(--accent);background:#24405e}button.primary{background:var(--accent);border-color:var(--accent);color:#081421}button.primary:hover{background:#b5edff}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.actions .primary{grid-column:1/-1}
+.seedrow{display:flex;gap:7px}.seedrow input{min-width:0;flex:1}.seedrow button{white-space:nowrap}
+.info{background:#0b1524;border:1px solid #293d58;border-radius:9px;padding:11px;font-size:12px;color:var(--muted);min-height:70px}.info b{color:var(--text)}
+.legend{display:flex;gap:10px;flex-wrap:wrap;padding:11px 15px;border-top:1px solid var(--line)}.legend span{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px}.swatch{width:10px;height:10px;border-radius:3px;display:inline-block}
+.tiny{font-size:11px;color:var(--muted);margin:8px 0 0}.status{font-size:11px;color:#9bd7b2;min-height:16px;margin-top:8px}
+@media(max-width:850px){main{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr;gap:14px}.side .group{margin:0}.side .group:last-child{grid-column:1/-1}}
+@media(max-width:560px){.side{grid-template-columns:1fr}.side .group:last-child{grid-column:auto}}
 </style>
 </head>
 <body>
-<header><div class="logo">NEON <span>OVERDRIVE</span></div><div class="hint">ARCADE ROAD-RUNNER // BUILD 01</div></header>
+<header><div class="brand">Atlas / Worldworks</div><h1>Procedural World Generator</h1><p>Make a new world. Give it a seed. See what you find.</p></header>
 <main>
-<section class="gamebox"><canvas id="game" width="800" height="560" aria-label="Neon Overdrive game"></canvas></section>
-<aside class="side">
-<div class="stat"><small>Score</small><b id="score">0</b></div>
-<div class="stat"><small>Best</small><b id="best">0</b></div>
-<div class="stat"><small>Energy</small><b id="energy">100%</b></div>
-<h2>Controls</h2>
-<p>Drive through the neon highway. Dodge traffic, collect cyan energy cells, and zap the glowing drone targets for bonus points.</p>
-<p><b>Keyboard:</b> A/D or ←/→ to steer · Space to zap</p>
-<div class="controls">
-<button data-key="left">◀</button><button data-key="up">▲</button><button data-key="right">▶</button>
-<button class="fire" data-key="fire" style="grid-column:1/-1">✦ ZAP</button>
-</div>
-<button id="pause" class="secondary">Pause</button>
+<section class="panel">
+ <div class="maphead"><div><strong id="worldTitle">Untitled world</strong><br><span id="worldMeta">120 × 80 regions · Seed —</span></div><button class="viewbtn" id="viewToggle">🚙 Enter driving mode</button></div>
+ <div class="canvaswrap" id="mapView"><canvas id="map" width="960" height="640" aria-label="Generated world map"></canvas></div>
+ <div class="canvaswrap" id="driveView" style="display:none"><canvas id="driveCanvas" width="960" height="640" aria-label="Driving view of generated world"></canvas><div class="driveHud"><span>Speed: <b id="driveSpeed">0 km/h</b></span><span>Terrain: <b id="driveTerrain">Grassland</b></span><span>Position: <b id="drivePosition">—</b></span></div><div class="driveHelp">W / ↑ accelerate · S / ↓ brake or reverse · A/D or ←/→ steer · Space handbrake · Explore the generated terrain!</div><div class="driveControls"><button data-drive="up">▲</button><button data-drive="left">◀</button><button data-drive="down">▼</button><button data-drive="right">▶</button><button data-drive="brake">⏹</button></div></div>
+ <div class="mapfoot"><span>Drag to pan · Scroll to zoom · Click a region to inspect</span><span id="zoomLabel">Zoom 100%</span></div>
+ <div class="legend" id="legend">
+  <span><i class="swatch" style="background:#285f9b"></i>Ocean</span><span><i class="swatch" style="background:#d8c27e"></i>Beach</span><span><i class="swatch" style="background:#5b9b61"></i>Grassland</span><span><i class="swatch" style="background:#28734c"></i>Forest</span><span><i class="swatch" style="background:#8b8d91"></i>Mountain</span><span><i class="swatch" style="background:#e8edf0"></i>Snow</span>
+ </div>
+</section>
+<aside class="panel side">
+ <div class="group">
+  <h2>World settings</h2>
+  <label for="size">World size</label><select id="size"><option value="80,60">Small · 80 × 60</option><option value="120,80" selected>Medium · 120 × 80</option><option value="180,120">Large · 180 × 120</option></select>
+  <label for="land">Land coverage <output id="landOut">48%</output></label><input id="land" type="range" min="25" max="75" value="48">
+  <label for="rough">Terrain roughness <output id="roughOut">55%</output></label><input id="rough" type="range" min="10" max="95" value="55">
+  <label for="wet">Moisture <output id="wetOut">55%</output></label><input id="wet" type="range" min="5" max="95" value="55">
+  <label for="seed">World seed</label><div class="seedrow"><input id="seed" type="text" maxlength="24" placeholder="Random seed"><button id="randomSeed" title="Make a random seed">↻</button></div>
+  <p class="tiny">Reuse a seed with the same settings to recreate the same world.</p>
+ </div>
+ <div class="group">
+  <h2>World features</h2>
+  <div class="checks">
+   <label><input id="rivers" type="checkbox" checked> Rivers</label>
+   <label><input id="forests" type="checkbox" checked> Forests</label>
+   <label><input id="villages" type="checkbox" checked> Settlements</label>
+   <label><input id="labels" type="checkbox" checked> Map labels</label>
+  </div>
+ </div>
+ <div class="group">
+  <h2>Driving</h2><p class="tiny">Switch to driving mode to explore this exact generated world. Water and steep mountain regions are difficult or blocked terrain.</p><button id="startDrive" style="width:100%;margin-top:9px">🚙 Drive this world</button>
+ </div>
+ <div class="group">
+  <h2>Selected region</h2><div class="info" id="regionInfo">Click anywhere on the map to inspect a region.</div>
+ </div>
+ <div class="group">
+  <div class="actions"><button class="primary" id="generate">✦ Generate world</button><button id="download">Export PNG</button><button id="copySeed">Copy seed</button></div>
+  <div class="status" id="status" aria-live="polite"></div>
+ </div>
 </aside>
 </main>
-<div class="overlay" id="overlay"><div class="dialog"><h1 id="headline">NEON OVERDRIVE</h1><p id="message">A tiny arcade driving game. Dodge the traffic, collect energy, and zap the floating drone targets. No real-world weapons — just glowing arcade effects.</p><button id="start">Start engine</button></div></div>
 <script>
 (()=>{
-const c=document.getElementById('game'),ctx=c.getContext('2d'),W=c.width,H=c.height;
+const canvas=document.getElementById('map'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
-let state='menu',score=0,best=0,energy=100,frame=0,speed=4,roadOffset=0,spawn=0,items=[],shots=[],sparks=[];
-let car={x:400,y:455,w:42,h:72},keys={left:false,right:false,fire:false};
-try{best=Number(localStorage.getItem('neonOverdriveBest'))||0}catch{}
-$('best').textContent=best;
-function reset(){score=0;energy=100;frame=0;speed=4;spawn=0;items=[];shots=[];sparks=[];car.x=400;updateUI();state='playing';$('overlay').classList.add('hide')}
-function updateUI(){$('score').textContent=Math.floor(score);$('best').textContent=best;$('energy').textContent=Math.round(energy)+'%'}
-function road(){ctx.fillStyle='#101b2b';ctx.fillRect(0,0,W,H);ctx.fillStyle='#0a111d';ctx.fillRect(0,0,120,H);ctx.fillRect(680,0,120,H);
-ctx.fillStyle='#26384f';ctx.fillRect(120,0,560,H);ctx.strokeStyle='#60728a';ctx.lineWidth=5;ctx.setLineDash([35,30]);ctx.lineDashOffset=-roadOffset;ctx.beginPath();ctx.moveTo(307,0);ctx.lineTo(307,H);ctx.moveTo(493,0);ctx.lineTo(493,H);ctx.stroke();ctx.setLineDash([]);
-ctx.strokeStyle='#55e6ff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(125,0);ctx.lineTo(125,H);ctx.moveTo(675,0);ctx.lineTo(675,H);ctx.stroke();
-for(let i=0;i<15;i++){let y=(i*55+roadOffset*1.7)%H;ctx.fillStyle=i%2?'#18324a':'#1b3b50';ctx.fillRect(45,y,24,3);ctx.fillRect(731,y,24,3)}
+let world=null,view={x:0,y:0,scale:1},drag=null,selected=null;
+const palettes={ocean:'#285f9b',deep:'#173f70',beach:'#d8c27e',grass:'#83b86c',plain:'#a1bd72',forest:'#28734c',dense:'#18583e',desert:'#c5a05e',swamp:'#557d65',hill:'#8e9a70',rock:'#858b91',mountain:'#777e89',snow:'#e8edf0',river:'#55b9d8'};
+function hash(x,y,s){let n=(x*374761393+y*668265263+s*1442695041)|0;n=(n^(n>>>13))*1274126177;return ((n^(n>>>16))>>>0)/4294967295}
+function smooth(t){return t*t*(3-2*t)}
+function noise(x,y,scale,seed){let fx=x/scale,fy=y/scale,ix=Math.floor(fx),iy=Math.floor(fy),u=smooth(fx-ix),v=smooth(fy-iy);let a=hash(ix,iy,seed),b=hash(ix+1,iy,seed),c=hash(ix,iy+1,seed),d=hash(ix+1,iy+1,seed);return (a+(b-a)*u)*(1-v)+(c+(d-c)*u)*v}
+function fbm(x,y,seed,rough){let total=0,amp=1,norm=0,scale=38;for(let i=0;i<5;i++){total+=noise(x,y,scale,seed+i*71)*amp;norm+=amp;amp*=rough;scale/=2}return total/norm}
+function rng(seed){let a=seed|0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function makeWorld(){
+const [w,h]=$('size').value.split(',').map(Number),seedText=$('seed').value.trim()||Math.random().toString(36).slice(2,10);$('seed').value=seedText;
+let seed=0;for(let i=0;i<seedText.length;i++)seed=(seed*31+seedText.charCodeAt(i))|0;
+const land=+$('land').value/100,rough=.35+(+$('rough').value/100)*.5,wet=+$('wet').value/100;
+const elev=new Float32Array(w*h),moist=new Float32Array(w*h),biome=new Array(w*h),r=random=>random();
+const rand=rng(seed);
+for(let y=0;y<h;y++)for(let x=0;x<w;x++){let i=y*w+x;let edge=Math.min(x/(w*.16),(w-1-x)/(w*.16),y/(h*.16),(h-1-y)/(h*.16));let continent=fbm(x,y,seed,rough);let detail=fbm(x+400,y+900,seed+91,.48);let edgeFall=Math.min(1,Math.max(0,edge));let e=continent*.72+detail*.28-(1-land)*.72-(1-edgeFall)*.16;elev[i]=e;moist[i]=fbm(x+800,y+300,seed+331,.55)*.75+wet*.25}
+let sorted=Array.from(elev).sort((a,b)=>a-b),sea=sorted[Math.floor(sorted.length*(1-land))];
+for(let i=0;i<w*h;i++){let e=elev[i],m=moist[i];let b;
+if(e<sea-.13)b='deep';else if(e<sea)b='ocean';else if(e<sea+.035)b='beach';else if(e>.78)b='snow';else if(e>.69)b='mountain';else if(e>.61)b='rock';else if(e>.52)b='hill';else if(m<.25)b='desert';else if(m>.75&&e<.48)b='swamp';else if(m>.57)b='forest';else if(m>.38)b='plain';else b='grass';biome[i]=b}
+let rivers=[];
+if($('rivers').checked){let sources=[];for(let i=0;i<w*h;i++)if(elev[i]>.58&&rand()<.012)sources.push(i);sources.sort((a,b)=>elev[b]-elev[a]);for(let s=0;s<Math.min(24,sources.length);s++){let i=sources[s],path=[],seen=new Set();for(let step=0;step<w+h;step++){if(seen.has(i))break;seen.add(i);let x=i%w,y=(i/w)|0;if(biome[i]==='deep'||biome[i]==='ocean')break;path.push(i);let best=i,bestE=elev[i];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){let nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=w||ny>=h)continue;let ni=ny*w+nx;if(elev[ni]<bestE){bestE=elev[ni];best=ni}}if(best===i){let nx=Math.max(0,Math.min(w-1,x+(rand()<.5?-1:1))),ny=Math.max(0,Math.min(h-1,y+(rand()<.5?-1:1)));best=ny*w+nx}i=best}if(path.length>8)rivers.push(path)}}
+let trees=[];if($('forests').checked)for(let i=0;i<w*h;i++)if((biome[i]==='forest'||biome[i]==='dense'||biome[i]==='swamp')&&rand()<.14)trees.push(i);
+let towns=[];if($('villages').checked){let attempts=Math.floor(w*h/380);for(let a=0;a<attempts*5&&towns.length<attempts;a++){let x=4+Math.floor(rand()*(w-8)),y=4+Math.floor(rand()*(h-8)),i=y*w+x;if(['grass','plain','beach','desert','hill'].includes(biome[i])&&towns.every(t=>Math.hypot(t.x-x,t.y-y)>Math.min(w,h)*.12))towns.push({x,y,name:townName(rand)})}}
+world={w,h,seedText,seed,elev,moist,biome,rivers,trees,towns,sea};view={x:0,y:0,scale:1};selected=null;
+$('worldTitle').textContent=worldName(seedText);$('worldMeta').textContent=`${w} × ${h} regions · Seed ${seedText}`;$('regionInfo').textContent='Click anywhere on the map to inspect a region.';$('status').textContent='New world generated.';draw();
 }
-function carDraw(x,y,color,player=false){ctx.save();ctx.translate(x,y);ctx.shadowBlur=player?18:10;ctx.shadowColor=color;ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(-21,-35,42,70,10);ctx.fill();
-ctx.shadowBlur=0;ctx.fillStyle='#17263a';ctx.beginPath();ctx.roundRect(-15,-19,30,27,6);ctx.fill();
-ctx.fillStyle=player?'#d8fbff':'#ffd7a3';ctx.fillRect(-16,-31,9,5);ctx.fillRect(7,-31,9,5);
-ctx.fillStyle='#101722';ctx.fillRect(-25,-23,5,18);ctx.fillRect(20,-23,5,18);ctx.fillRect(-25,12,5,18);ctx.fillRect(20,12,5,18);
-ctx.restore()}
-function spawnItem(){let r=Math.random(),x=165+Math.random()*470;if(r<.42)items.push({type:'traffic',x,y:-60,w:42,h:70,color:['#ff557a','#f8a34c','#a78bfa'][Math.floor(Math.random()*3)]});
-else if(r<.7)items.push({type:'drone',x,y:-40,w:34,h:34,hp:1});
-else items.push({type:'cell',x,y:-30,w:22,h:22})}
-function zap(){if(energy<8)return;energy-=8;shots.push({x:car.x,y:car.y-40});updateUI()}
-function burst(x,y,color){for(let i=0;i<9;i++)sparks.push({x,y,vx:(Math.random()-.5)*5,vy:(Math.random()-.5)*5,life:25,color})}
-function collide(a,b){return Math.abs(a.x-b.x)<(a.w+b.w)*.42&&Math.abs(a.y-b.y)<(a.h+b.h)*.42}
-function update(){
-if(state!=='playing')return;frame++;roadOffset=(roadOffset+speed)%85;score+=.12;speed=Math.min(8,4+score/180);
-if(keys.left)car.x-=5.2;if(keys.right)car.x+=5.2;car.x=Math.max(150,Math.min(650,car.x));
-if(keys.fire&&frame%9===0)zap();
-if(++spawn>Math.max(25,66-score/9)){spawn=0;spawnItem()}
-for(let i=items.length-1;i>=0;i--){let o=items[i];o.y+=speed*(o.type==='drone'?.9:1);
-if(o.type==='traffic'&&collide(car,o)){burst(car.x,car.y,'#ff557a');state='over';finish();return}
-if(o.type==='cell'&&collide(car,o)){energy=Math.min(100,energy+24);score+=12;burst(o.x,o.y,'#55e6ff');items.splice(i,1);continue}
-if(o.type==='drone'&&collide(car,o)){energy=Math.max(0,energy-22);score=Math.max(0,score-15);burst(o.x,o.y,'#ff4f9a');items.splice(i,1);continue}
-if(o.y>H+50)items.splice(i,1)}
-for(let i=shots.length-1;i>=0;i--){let s=shots[i];s.y-=11;let hit=items.findIndex(o=>o.type==='drone'&&Math.abs(o.x-s.x)<28&&Math.abs(o.y-s.y)<25);
-if(hit>=0){let o=items.splice(hit,1)[0];score+=20;burst(o.x,o.y,'#55e6ff');shots.splice(i,1)}else if(s.y<0)shots.splice(i,1)}
-for(let i=sparks.length-1;i>=0;i--){let p=sparks[i];p.x+=p.vx;p.y+=p.vy;p.life--;if(p.life<=0)sparks.splice(i,1)}
-updateUI();
+function townName(r){const a=['Ash','Brindle','Cedar','Dun','Elder','Fox','Gray','Hollow','Iron','Juniper','Kings','Lark','Moss','North','Oak','Pine','Quartz','Red','Silver','Thorn','Umber','Vale','West','Yarrow'];const b=['brook','ford','haven','ridge','field','fall','mere','wick','stead','watch','crest','point','grove','vale'];return a[Math.floor(r()*a.length)]+b[Math.floor(r()*b.length)]}
+function worldName(s){let adj=['The Forgotten','The Quiet','The Shattered','The Verdant','The Faraway','The Wandering','The Hidden'];let noun=['Reach','Marches','Expanse','Wilds','Frontier','Basin','Kingdom'];let n=0;for(let c of s)n+=c.charCodeAt(0);return adj[n%adj.length]+' '+noun[(n*7)%noun.length]}
+const colors={deep:'#173f70',ocean:'#285f9b',beach:'#d8c27e',grass:'#83b86c',plain:'#a1bd72',forest:'#28734c',swamp:'#557d65',desert:'#c5a05e',hill:'#8e9a70',rock:'#858b91',mountain:'#777e89',snow:'#e8edf0'};
+function draw(){if(!world)return;ctx.clearRect(0,0,960,640);ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.scale,view.scale);let cw=960/world.w,ch=640/world.h;
+for(let y=0;y<world.h;y++)for(let x=0;x<world.w;x++){let i=y*world.w+x,b=world.biome[i],col=colors[b]||'#285f9b';ctx.fillStyle=col;ctx.fillRect(x*cw,y*ch,cw+.5,ch+.5);
+if(b==='mountain'||b==='snow'||b==='rock'){let e=world.elev[i];if(hash(x,y,world.seed+6)>.68){ctx.fillStyle=b==='snow'?'#ffffff55':'#e7e7e744';ctx.beginPath();ctx.moveTo(x*cw+cw*.5,y*ch+ch*.15);ctx.lineTo(x*cw+cw*.85,y*ch+ch*.8);ctx.lineTo(x*cw+cw*.18,y*ch+ch*.8);ctx.fill()}}
 }
-function draw(){
-road();
-items.forEach(o=>{if(o.type==='traffic')carDraw(o.x,o.y,o.color);else if(o.type==='drone'){ctx.save();ctx.translate(o.x,o.y);ctx.shadowBlur=18;ctx.shadowColor='#ff4f9a';ctx.fillStyle='#ff4f9a';ctx.beginPath();ctx.moveTo(0,-19);ctx.lineTo(18,0);ctx.lineTo(0,19);ctx.lineTo(-18,0);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(-4,-3,8,6);ctx.restore()}else{ctx.save();ctx.translate(o.x,o.y);ctx.shadowBlur=18;ctx.shadowColor='#55e6ff';ctx.fillStyle='#55e6ff';ctx.beginPath();ctx.arc(0,0,11,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(-2,-7,4,14);ctx.restore()}});
-shots.forEach(s=>{ctx.shadowBlur=18;ctx.shadowColor='#55e6ff';ctx.fillStyle='#baf8ff';ctx.fillRect(s.x-3,s.y-15,6,20);ctx.shadowBlur=0});
-sparks.forEach(p=>{ctx.globalAlpha=p.life/25;ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,4,4)});ctx.globalAlpha=1;
-carDraw(car.x,car.y,'#55e6ff',true);
-if(state==='paused'){ctx.fillStyle='#050a13aa';ctx.fillRect(0,0,W,H);ctx.fillStyle='white';ctx.font='bold 44px system-ui';ctx.textAlign='center';ctx.fillText('PAUSED',W/2,H/2)}
+ctx.strokeStyle='#4ec0e4';ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=Math.max(1.5,cw*.38);world.rivers.forEach(path=>{ctx.beginPath();path.forEach((i,j)=>{let x=(i%world.w+.5)*cw,y=(Math.floor(i/world.w)+.5)*ch;if(j)ctx.lineTo(x,y);else ctx.moveTo(x,y)});ctx.stroke()});
+world.trees.forEach(i=>{let x=(i%world.w+.5)*cw,y=(Math.floor(i/world.w)+.5)*ch;ctx.fillStyle='#16452f';ctx.beginPath();ctx.arc(x,y,Math.max(1.1,cw*.25),0,Math.PI*2);ctx.fill()});
+world.towns.forEach(t=>{let x=(t.x+.5)*cw,y=(t.y+.5)*ch;ctx.fillStyle='#30251d';ctx.beginPath();ctx.arc(x,y,Math.max(2,cw*.42),0,Math.PI*2);ctx.fill();ctx.strokeStyle='#f6d58b';ctx.lineWidth=1;ctx.stroke();if($('labels').checked&&view.scale>.85){ctx.font=`${Math.max(9,Math.min(14,11*view.scale))}px system-ui`;ctx.fillStyle='#fff5d9';ctx.shadowColor='#18202b';ctx.shadowBlur=3;ctx.fillText(t.name,x+7,y-5);ctx.shadowBlur=0}});
+if(selected){ctx.strokeStyle='#fff';ctx.lineWidth=2/view.scale;ctx.strokeRect(selected.x*cw,selected.y*ch,cw,ch)}
+ctx.restore();$('zoomLabel').textContent='Zoom '+Math.round(view.scale*100)+'%'}
+function inspect(px,py){let x=Math.floor((px-view.x)/view.scale/(960/world.w)),y=Math.floor((py-view.y)/view.scale/(640/world.h));if(x<0||y<0||x>=world.w||y>=world.h)return;selected={x,y};let i=y*world.w+x,b=world.biome[i];let town=world.towns.find(t=>t.x===x&&t.y===y);$('regionInfo').innerHTML=`<b>${b[0].toUpperCase()+b.slice(1)}</b><br>Coordinates: ${x+1}, ${y+1}<br>Elevation: ${Math.round(world.elev[i]*100)} · Moisture: ${Math.round(world.moist[i]*100)}${town?'<br>Settlement: <b>'+town.name+'</b>':''}`;draw()}
+function pos(e){let r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*960/r.width,y:(e.clientY-r.top)*640/r.height}}
+canvas.addEventListener('pointerdown',e=>{let p=pos(e);drag={start:p,last:p,moved:false};canvas.setPointerCapture(e.pointerId);canvas.classList.add('dragging')});
+canvas.addEventListener('pointermove',e=>{if(!drag)return;let p=pos(e),dx=p.x-drag.last.x,dy=p.y-drag.last.y;if(Math.hypot(p.x-drag.start.x,p.y-drag.start.y)>4)drag.moved=true;if(drag.moved){view.x+=dx;view.y+=dy;draw()}drag.last=p});
+canvas.addEventListener('pointerup',e=>{if(drag&&!drag.moved){let p=pos(e);inspect(p.x,p.y)}drag=null;canvas.classList.remove('dragging')});
+canvas.addEventListener('wheel',e=>{e.preventDefault();let p=pos(e),old=view.scale,next=Math.max(1,Math.min(4,old*(e.deltaY<0?1.15:.87)));view.x=p.x-(p.x-view.x)*next/old;view.y=p.y-(p.y-view.y)*next/old;view.scale=next;draw()},{passive:false});
+$('generate').onclick=makeWorld;$('randomSeed').onclick=()=>{$('seed').value=Math.random().toString(36).slice(2,10)};
+$('download').onclick=()=>{if(!world)return;let a=document.createElement('a');a.download='atlas-'+world.seedText+'.png';a.href=canvas.toDataURL('image/png');a.click();$('status').textContent='Map exported as PNG.'};
+$('copySeed').onclick=async()=>{try{await navigator.clipboard.writeText(world.seedText);$('status').textContent='Seed copied.'}catch{$('seed').select();$('status').textContent='Select and copy the seed.'}};
+['land','rough','wet'].forEach(id=>$(id).addEventListener('input',()=>$(id+'Out').textContent=$(id).value+'%'));
+['rivers','forests','villages','labels'].forEach(id=>$(id).addEventListener('change',()=>{if(world)makeWorld()}));
+
+// Driving mode: an arcade-style top-down off-road vehicle exploring the generated map.
+const dc=$('driveCanvas'),dctx=dc.getContext('2d'),driveKeys={up:false,down:false,left:false,right:false,brake:false};
+let driving=false,car={x:0,y:0,angle:-Math.PI/2,speed:0},lastDrive=0;
+const tile=28;
+function terrainAt(x,y){if(!world)return 'ocean';let ix=Math.floor(x),iy=Math.floor(y);if(ix<0||iy<0||ix>=world.w||iy>=world.h)return 'ocean';return world.biome[iy*world.w+ix]}
+function enterDrive(){if(!world)return;driving=true;$('mapView').style.display='none';$('legend').style.display='none';$('driveView').style.display='block';$('viewToggle').textContent='🗺 Return to world map';car.x=world.w/2;car.y=world.h/2;car.angle=-Math.PI/2;car.speed=0;
+ // Find nearby land if the center happens to be water.
+ let found=false;for(let r=0;r<Math.max(world.w,world.h)&&!found;r++)for(let a=0;a<Math.PI*2&&!found;a+=.22){let x=car.x+Math.cos(a)*r*.7,y=car.y+Math.sin(a)*r*.7;if(['grass','plain','forest','swamp','desert','hill','beach'].includes(terrainAt(x,y))){car.x=x+.5;car.y=y+.5;found=true}}
+ drawDrive();$('status').textContent='Driving mode ready.'}
+function exitDrive(){driving=false;$('driveView').style.display='none';$('mapView').style.display='block';$('legend').style.display='flex';$('viewToggle').textContent='🚙 Enter driving mode';}
+$('viewToggle').onclick=()=>driving?exitDrive():enterDrive();$('startDrive').onclick=enterDrive;
+function driveUpdate(dt){if(!driving||!world)return;let t=terrainAt(car.x,car.y),rough=['forest','swamp','hill','desert'].includes(t)?1.5:1;
+if(driveKeys.up)car.speed+=.055*dt;if(driveKeys.down)car.speed-=.075*dt;
+if(driveKeys.brake)car.speed*=Math.pow(.88,dt);
+car.speed*=Math.pow(.991,dt);car.speed=Math.max(-1.8,Math.min(5.8,car.speed));
+let steer=(driveKeys.right?1:0)-(driveKeys.left?1:0);if(Math.abs(car.speed)>.08)car.angle+=steer*.045*dt*Math.sign(car.speed);
+let nx=car.x+Math.cos(car.angle)*car.speed*.018*dt/rough,ny=car.y+Math.sin(car.angle)*car.speed*.018*dt/rough;
+let nt=terrainAt(nx,ny);
+if(['ocean','deep','mountain','snow','rock'].includes(nt)){car.speed*=-.22;car.speed*=.7}else{car.x=nx;car.y=ny}
+$('driveSpeed').textContent=Math.round(Math.abs(car.speed)*24)+' km/h';$('driveTerrain').textContent=t[0].toUpperCase()+t.slice(1);$('drivePosition').textContent=Math.floor(car.x+1)+', '+Math.floor(car.y+1);
 }
-function finish(){state='over';best=Math.max(best,Math.floor(score));try{localStorage.setItem('neonOverdriveBest',best)}catch{}updateUI();$('headline').textContent='WIPEOUT';$('message').textContent='Traffic got the better of you. Score: '+Math.floor(score)+'. Give it another run?';$('start').textContent='Race again';$('overlay').classList.remove('hide')}
-function loop(){update();draw();requestAnimationFrame(loop)}
-$('start').onclick=reset;
-$('pause').onclick=()=>{if(state==='playing')state='paused';else if(state==='paused')state='playing';$('pause').textContent=state==='paused'?'Resume':'Pause'};
-function key(e,down){let k=e.key.toLowerCase();if(['arrowleft','arrowright',' ','a','d'].includes(k))e.preventDefault();if(k==='arrowleft'||k==='a')keys.left=down;if(k==='arrowright'||k==='d')keys.right=down;if(k===' ')keys.fire=down}
-window.addEventListener('keydown',e=>key(e,true));window.addEventListener('keyup',e=>key(e,false));
-document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;const on=e=>{e.preventDefault();keys[k]=true},off=e=>{e.preventDefault();keys[k]=false};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off)});
-draw();loop();
+function drawDrive(){if(!driving||!world)return;let W=dc.width,H=dc.height;dctx.clearRect(0,0,W,H);dctx.fillStyle='#0b1722';dctx.fillRect(0,0,W,H);
+let cols=Math.ceil(W/tile)+3,rows=Math.ceil(H/tile)+3,ox=W/2-car.x*tile,oy=H/2-car.y*tile;
+for(let sy=-1;sy<rows;sy++)for(let sx=-1;sx<cols;sx++){let wx=Math.floor((sx*tile+ox)/tile),wy=Math.floor((sy*tile+oy)/tile);if(wx<0||wy<0||wx>=world.w||wy>=world.h)continue;let b=terrainAt(wx+.1,wy+.1),px=wx*tile+ox,py=wy*tile+oy;
+dctx.fillStyle=colors[b]||'#285f9b';dctx.fillRect(px,py,tile+1,tile+1);
+let rnd=hash(wx,wy,world.seed+18);
+if(['mountain','snow','rock','hill'].includes(b)&&rnd>.42){dctx.fillStyle=b==='snow'?'#ffffff88':'#34425255';dctx.beginPath();dctx.moveTo(px+tile*.5,py+3);dctx.lineTo(px+tile-3,py+tile-3);dctx.lineTo(px+3,py+tile-3);dctx.fill()}
+if(['forest','swamp'].includes(b)&&rnd>.2){dctx.fillStyle='#17442f';dctx.beginPath();dctx.arc(px+tile*.5,py+tile*.48,6+rnd*3,0,Math.PI*2);dctx.fill();dctx.fillStyle='#38724b';dctx.beginPath();dctx.arc(px+tile*.42,py+tile*.38,4,0,Math.PI*2);dctx.fill()}
+}
+world.rivers.forEach(path=>{dctx.strokeStyle='#5bc2e4';dctx.lineWidth=5;dctx.lineCap='round';dctx.beginPath();path.forEach((i,j)=>{let x=(i%world.w+.5)*tile+ox,y=(Math.floor(i/world.w)+.5)*tile+oy;if(j)dctx.lineTo(x,y);else dctx.moveTo(x,y)});dctx.stroke()});
+world.towns.forEach(t=>{let x=(t.x+.5)*tile+ox,y=(t.y+.5)*tile+oy;if(x>-30&&x<W+30&&y>-30&&y<H+30){dctx.fillStyle='#473a2c';dctx.fillRect(x-6,y-5,12,10);dctx.fillStyle='#e7c77d';dctx.fillRect(x-4,y-8,8,4)}});
+ // Vehicle shadow and body, centered with heading.
+ dctx.save();dctx.translate(W/2,H/2);dctx.rotate(car.angle);dctx.fillStyle='#07101a99';dctx.beginPath();dctx.ellipse(2,4,13,22,0,0,Math.PI*2);dctx.fill();
+ dctx.fillStyle='#172637';dctx.fillRect(-13,-18,5,11);dctx.fillRect(8,-18,5,11);dctx.fillRect(-13,8,5,11);dctx.fillRect(8,8,5,11);
+ dctx.shadowBlur=16;dctx.shadowColor='#6de4ff';dctx.fillStyle='#4dc7e8';dctx.beginPath();dctx.roundRect(-10,-20,20,40,6);dctx.fill();dctx.shadowBlur=0;
+ dctx.fillStyle='#c8f4ff';dctx.beginPath();dctx.roundRect(-7,-11,14,12,3);dctx.fill();dctx.fillStyle='#fff1bf';dctx.fillRect(-7,-19,4,3);dctx.fillRect(3,-19,4,3);dctx.restore();
+ // Compact compass and minimap.
+ dctx.fillStyle='#08111dcc';dctx.beginPath();dctx.roundRect(16,16,132,82,9);dctx.fill();dctx.fillStyle='#dcecff';dctx.font='11px system-ui';dctx.fillText('EXPLORATION',27,34);dctx.fillStyle='#9fb1c9';dctx.fillText('N ↑',27,52);dctx.fillText('Seed: '+world.seedText,27,72);dctx.fillText('Terrain driving',27,88);
+ dctx.fillStyle='#07101acc';dctx.beginPath();dctx.roundRect(W-128,16,112,112,8);dctx.fill();let mw=94,mh=94,scale=Math.min(mw/world.w,mh/world.h);for(let y=0;y<world.h;y+=2)for(let x=0;x<world.w;x+=2){dctx.fillStyle=colors[world.biome[y*world.w+x]]||'#285f9b';dctx.fillRect(W-120+x*scale,24+y*scale,Math.max(1,scale*2),Math.max(1,scale*2))}dctx.fillStyle='#fff';dctx.beginPath();dctx.arc(W-120+car.x*scale,24+car.y*scale,3,0,Math.PI*2);dctx.fill();
+}
+function driveLoop(ts){let dt=lastDrive?Math.min(2.5,(ts-lastDrive)/16.67):1;lastDrive=ts;if(driving){driveUpdate(dt);drawDrive()}requestAnimationFrame(driveLoop)}
+window.addEventListener('keydown',e=>{let k=e.key.toLowerCase(),map={w:'up',arrowup:'up',s:'down',arrowdown:'down',a:'left',arrowleft:'left',d:'right',arrowright:'right',' ':'brake'};if(map[k]&&driving){driveKeys[map[k]]=true;e.preventDefault()}});
+window.addEventListener('keyup',e=>{let k=e.key.toLowerCase(),map={w:'up',arrowup:'up',s:'down',arrowdown:'down',a:'left',arrowleft:'left',d:'right',arrowright:'right',' ':'brake'};if(map[k])driveKeys[map[k]]=false});
+document.querySelectorAll('[data-drive]').forEach(btn=>{let k=btn.dataset.drive;btn.addEventListener('pointerdown',e=>{e.preventDefault();driveKeys[k]=true;btn.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>btn.addEventListener(ev,e=>{driveKeys[k]=false}))});
+requestAnimationFrame(driveLoop);
+makeWorld();
 })();
 </script>
 </body></html>
