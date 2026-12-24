@@ -2,87 +2,84 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>???</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Text Toolbox</title>
 <style>
-  :root { --ink:#171717; --paper:#f4f0e8; --accent:#ff5b35; }
-  * { box-sizing:border-box; }
-  body { margin:0; min-height:100vh; background:var(--paper); color:var(--ink);
-    font-family: Georgia, "Times New Roman", serif; overflow-x:hidden; }
-  .top { display:flex; justify-content:space-between; padding:18px 5vw; border-bottom:1px solid #222; 
-    font:11px/1.2 ui-monospace,monospace; letter-spacing:.12em; text-transform:uppercase; }
-  main { width:min(1080px,90vw); margin:8vh auto 5vh; }
-  .eyebrow { font:12px ui-monospace,monospace; letter-spacing:.18em; text-transform:uppercase; }
-  h1 { font-size:clamp(3.2rem,11vw,9.5rem); line-height:.82; letter-spacing:-.075em; font-weight:400; margin:28px 0 32px; }
-  h1 span { color:var(--accent); font-style:italic; }
-  .intro { max-width:520px; font-size:clamp(1.1rem,2vw,1.45rem); line-height:1.45; }
-  .panel { margin:7vh 0 3vh; display:grid; grid-template-columns:1fr 1fr; border:1px solid var(--ink); min-height:300px; }
-  .visual { position:relative; min-height:300px; overflow:hidden; background:#ded8ca; display:grid; place-items:center; }
-  .orbit { width:190px; height:190px; border:1px solid var(--ink); border-radius:50%; position:absolute; animation:spin 19s linear infinite; }
-  .orbit:before,.orbit:after { content:""; position:absolute; border:1px solid var(--ink); border-radius:50%; inset:22px -22px; transform:rotate(55deg); }
-  .orbit:after { inset:55px -55px; transform:rotate(-40deg); }
-  .core { width:78px; height:78px; background:var(--accent); border-radius:50% 48% 42% 55%; z-index:1; animation:morph 7s ease-in-out infinite alternate; }
-  @keyframes spin { to { transform:rotate(360deg); } }
-  @keyframes morph { to { border-radius:35% 60% 55% 40%; transform:scale(.72) rotate(130deg); } }
-  .data { padding:30px; display:flex; flex-direction:column; justify-content:space-between; border-left:1px solid var(--ink); }
-  .label { font:11px ui-monospace,monospace; text-transform:uppercase; letter-spacing:.16em; opacity:.7; }
-  .reading { font-size:clamp(2rem,5vw,4.4rem); line-height:.95; margin:22px 0; }
-  .note { font-size:1rem; line-height:1.5; max-width:360px; }
-  button { border:1px solid var(--ink); background:var(--ink); color:var(--paper); padding:14px 18px;
-    font:12px ui-monospace,monospace; text-transform:uppercase; letter-spacing:.12em; cursor:pointer; align-self:flex-start; }
-  button:hover { background:var(--accent); border-color:var(--accent); color:#111; }
-  footer { border-top:1px solid var(--ink); padding:18px 5vw; display:flex; justify-content:space-between; gap:15px;
-    font:10px ui-monospace,monospace; letter-spacing:.1em; text-transform:uppercase; }
-  .ticker { position:fixed; right:-36px; top:48%; transform:rotate(90deg); font:10px ui-monospace,monospace; letter-spacing:.2em; opacity:.45; }
-  @media(max-width:650px) { .panel { grid-template-columns:1fr; } .data { border-left:0; border-top:1px solid var(--ink); min-height:260px; } .visual{min-height:260px;} footer{flex-wrap:wrap;} }
-  @media(prefers-reduced-motion:reduce) { *,*:before,*:after { animation:none!important; } }
+:root{color-scheme:light;--bg:#f4f6f8;--card:#fff;--ink:#18212b;--muted:#647181;--line:#dce2e8;--accent:#245fce;--soft:#eaf1ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#152334;color:white;padding:25px max(5vw,20px)}header small{letter-spacing:.14em;text-transform:uppercase;color:#b9c8d9;font-size:11px}h1{margin:5px 0;font-size:clamp(2rem,5vw,3rem);letter-spacing:-.04em}header p{margin:0;color:#d1dce8}
+main{width:min(1100px,92vw);margin:26px auto 60px}.layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(260px,.8fr);gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 3px 14px #1c2c3c08}
+h2{font-size:17px;margin:0 0 12px}.sub{color:var(--muted);font-size:13px;margin:-6px 0 14px}
+textarea{width:100%;min-height:310px;resize:vertical;border:1px solid var(--line);border-radius:9px;padding:13px;font:14px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--ink);background:#fcfdff}
+textarea:focus,input:focus{outline:2px solid #9bbaff;border-color:var(--accent)}
+.stats{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:10px}.stats b{color:var(--ink);font-size:14px}
+.group{margin-bottom:19px}.group:last-child{margin-bottom:0}.buttons{display:flex;flex-wrap:wrap;gap:8px}
+button{border:1px solid var(--line);border-radius:8px;background:white;padding:9px 12px;color:var(--ink);font-weight:600;cursor:pointer}
+button:hover{border-color:var(--accent);color:var(--accent);background:var(--soft)}
+button.primary{background:var(--accent);border-color:var(--accent);color:white}button.primary:hover{background:#174cae}
+button:focus-visible{outline:3px solid #9bbaff;outline-offset:2px}
+.note{color:var(--muted);font-size:12px;margin-top:12px}.status{min-height:20px;color:#17633a;font-size:13px;margin-top:8px}
+hr{border:0;border-top:1px solid var(--line);margin:17px 0}
+@media(max-width:760px){.layout{grid-template-columns:1fr}textarea{min-height:240px}}
 </style>
 </head>
 <body>
-<header class="top"><span>Field Notes / 000—∞</span><span id="clock">LOCAL TIME: --:--:--</span></header>
+<header><small>A small utility for everyday work</small><h1>Text Toolbox</h1><p>Clean up lists, transform text, and check counts. Everything happens in your browser.</p></header>
 <main>
-  <div class="eyebrow">An instrument for observing the unobservable</div>
-  <h1>The <span>quiet</span><br>between.</h1>
-  <p class="intro">Somewhere, something extremely ordinary is happening with absolutely no audience. This page is here to document it.</p>
-  <section class="panel" aria-live="polite">
-    <div class="visual"><div class="orbit"></div><div class="core"></div></div>
-    <div class="data">
-      <div>
-        <div class="label">Current recorded phenomenon</div>
-        <div class="reading" id="phenomenon">A spoon considering Tuesday.</div>
-        <p class="note" id="description">It has not made a decision. The room remains politely unaware.</p>
-      </div>
-      <button id="next">Observe another →</button>
-    </div>
-  </section>
-  <div class="eyebrow" id="index">Observation 0001 · Confidence: questionable</div>
+<div class="layout">
+<section class="card">
+<h2>Your text</h2><p class="sub">Paste or type anything below. Your text stays on this device; this page does not upload it.</p>
+<textarea id="source" spellcheck="false" placeholder="Paste text here…"></textarea>
+<div class="stats">
+<span><b id="words">0</b> words</span><span><b id="chars">0</b> characters</span><span><b id="charsNo">0</b> without spaces</span><span><b id="lines">0</b> lines</span>
+</div>
+<div class="buttons" style="margin-top:15px"><button class="primary" id="copy">Copy text</button><button id="download">Download .txt</button><button id="clear">Clear</button></div>
+<div class="status" id="status" aria-live="polite"></div>
+</section>
+<aside class="card">
+<div class="group"><h2>Change capitalization</h2><div class="buttons">
+<button data-action="upper">UPPERCASE</button><button data-action="lower">lowercase</button><button data-action="title">Title Case</button><button data-action="sentence">Sentence case</button>
+</div></div>
+<hr>
+<div class="group"><h2>Clean up text</h2><div class="buttons">
+<button data-action="trim">Trim line edges</button><button data-action="blank">Remove blank lines</button><button data-action="spaces">Collapse extra spaces</button><button data-action="dedupe">Remove duplicate lines</button><button data-action="sort">Sort lines A–Z</button><button data-action="reverse">Reverse line order</button>
+</div></div>
+<hr>
+<div class="group"><h2>Quick formatting</h2><div class="buttons">
+<button data-action="number">Number each line</button><button data-action="bullets">Add bullet points</button><button data-action="unbullet">Remove bullet points</button>
+</div></div>
+<p class="note">Tip: These tools replace the text in the editor. Use Undo (Ctrl+Z) if you want to reverse a change.</p>
+</aside>
+</div>
 </main>
-<div class="ticker">NO ACTION REQUIRED · NO ACTION REQUIRED ·</div>
-<footer><span>Institute for Minor Mysteries</span><span>Established approximately five minutes ago</span></footer>
 <script>
-const records = [
- ["A spoon considering Tuesday.","It has not made a decision. The room remains politely unaware."],
- ["A cloud forgetting its password.","Several birds have offered suggestions. None were accepted."],
- ["The suspiciously patient comma.","It is waiting for the sentence to come back."],
- ["A staircase remembering rain.","The memory is mostly sound, with a little bit of blue."],
- ["One extremely distant refrigerator.","Its hum has been classified as a small, private ocean."],
- ["A sock practicing invisibility.","Results are inconclusive, though the laundry basket is impressed."],
- ["The moon's spare button.","Kept in a jar marked 'probably important'."],
- ["A chair facing the wrong century.","It says the view is better from here."],
- ["Seven grains of almost-sand.","They have declined to elaborate."],
- ["A hallway holding its breath.","Nothing is coming. It just likes the quiet."]
-];
-let count = 1, previous = -1;
-function observe() {
- let n; do { n = Math.floor(Math.random()*records.length); } while(n===previous);
- previous=n; count++;
- document.getElementById('phenomenon').textContent=records[n][0];
- document.getElementById('description').textContent=records[n][1];
- document.getElementById('index').textContent=`Observation ${String(count).padStart(4,'0')} · Confidence: questionable`;
-}
-document.getElementById('next').addEventListener('click', observe);
-function tick(){ document.getElementById('clock').textContent='LOCAL TIME: '+new Date().toLocaleTimeString(); }
-tick(); setInterval(tick,1000);
+const area=document.querySelector('#source'),status=document.querySelector('#status');
+function update(){const s=area.value;document.querySelector('#chars').textContent=s.length;document.querySelector('#charsNo').textContent=s.replace(/\s/g,'').length;document.querySelector('#words').textContent=(s.trim().match(/\S+/g)||[]).length;document.querySelector('#lines').textContent=s.length?s.split(/\r\n|\r|\n/).length:0}
+area.addEventListener('input',update);
+const lines=()=>area.value.split(/\r\n|\r|\n/);
+const set=s=>{area.value=s;update();area.focus();status.textContent='Updated.'};
+document.querySelectorAll('[data-action]').forEach(btn=>btn.addEventListener('click',()=>{
+const a=btn.dataset.action,s=area.value,L=lines();let out=s;
+switch(a){
+case'upper':out=s.toUpperCase();break;case'lower':out=s.toLowerCase();break;
+case'title':out=s.toLowerCase().replace(/\b([a-z])/g,m=>m.toUpperCase());break;
+case'sentence':out=s.toLowerCase().replace(/(^\s*[a-z]|[.!?]\s+[a-z])/g,m=>m.toUpperCase());break;
+case'trim':out=L.map(x=>x.trim()).join('\n');break;
+case'blank':out=L.filter(x=>x.trim()).join('\n');break;
+case'spaces':out=s.replace(/[ \t]{2,}/g,' ').replace(/^\s+|\s+$/gm,'');break;
+case'dedupe':{const seen=new Set();out=L.filter(x=>{if(seen.has(x))return false;seen.add(x);return true}).join('\n');break}
+case'sort':out=L.slice().sort((x,y)=>x.localeCompare(y,undefined,{sensitivity:'base'})).join('\n');break;
+case'reverse':out=L.reverse().join('\n');break;
+case'number':out=L.map((x,i)=>(i+1)+'. '+x).join('\n');break;
+case'bullets':out=L.map(x=>x.trim()?'- '+x.replace(/^\s*(?:[-*•]\s+)/,''):'').join('\n');break;
+case'unbullet':out=L.map(x=>x.replace(/^\s*(?:[-*•]\s+|\d+[.)]\s+)/,'')).join('\n');break;
+}set(out);
+}));
+document.querySelector('#copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(area.value);status.textContent='Copied to clipboard.'}catch{area.select();status.textContent='Select the text and copy it with Ctrl+C.'}});
+document.querySelector('#download').addEventListener('click',()=>{const blob=new Blob([area.value],{type:'text/plain'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='text-toolbox-output.txt';a.click();URL.revokeObjectURL(url);status.textContent='Text file downloaded.'});
+document.querySelector('#clear').addEventListener('click',()=>{area.value='';update();status.textContent='Editor cleared.';area.focus()});
+update();
 </script>
 </body>
 </html>
