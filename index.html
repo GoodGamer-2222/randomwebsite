@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>???</title>
+<style>
+  :root { --ink:#171717; --paper:#f4f0e8; --accent:#ff5b35; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; background:var(--paper); color:var(--ink);
+    font-family: Georgia, "Times New Roman", serif; overflow-x:hidden; }
+  .top { display:flex; justify-content:space-between; padding:18px 5vw; border-bottom:1px solid #222; 
+    font:11px/1.2 ui-monospace,monospace; letter-spacing:.12em; text-transform:uppercase; }
+  main { width:min(1080px,90vw); margin:8vh auto 5vh; }
+  .eyebrow { font:12px ui-monospace,monospace; letter-spacing:.18em; text-transform:uppercase; }
+  h1 { font-size:clamp(3.2rem,11vw,9.5rem); line-height:.82; letter-spacing:-.075em; font-weight:400; margin:28px 0 32px; }
+  h1 span { color:var(--accent); font-style:italic; }
+  .intro { max-width:520px; font-size:clamp(1.1rem,2vw,1.45rem); line-height:1.45; }
+  .panel { margin:7vh 0 3vh; display:grid; grid-template-columns:1fr 1fr; border:1px solid var(--ink); min-height:300px; }
+  .visual { position:relative; min-height:300px; overflow:hidden; background:#ded8ca; display:grid; place-items:center; }
+  .orbit { width:190px; height:190px; border:1px solid var(--ink); border-radius:50%; position:absolute; animation:spin 19s linear infinite; }
+  .orbit:before,.orbit:after { content:""; position:absolute; border:1px solid var(--ink); border-radius:50%; inset:22px -22px; transform:rotate(55deg); }
+  .orbit:after { inset:55px -55px; transform:rotate(-40deg); }
+  .core { width:78px; height:78px; background:var(--accent); border-radius:50% 48% 42% 55%; z-index:1; animation:morph 7s ease-in-out infinite alternate; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  @keyframes morph { to { border-radius:35% 60% 55% 40%; transform:scale(.72) rotate(130deg); } }
+  .data { padding:30px; display:flex; flex-direction:column; justify-content:space-between; border-left:1px solid var(--ink); }
+  .label { font:11px ui-monospace,monospace; text-transform:uppercase; letter-spacing:.16em; opacity:.7; }
+  .reading { font-size:clamp(2rem,5vw,4.4rem); line-height:.95; margin:22px 0; }
+  .note { font-size:1rem; line-height:1.5; max-width:360px; }
+  button { border:1px solid var(--ink); background:var(--ink); color:var(--paper); padding:14px 18px;
+    font:12px ui-monospace,monospace; text-transform:uppercase; letter-spacing:.12em; cursor:pointer; align-self:flex-start; }
+  button:hover { background:var(--accent); border-color:var(--accent); color:#111; }
+  footer { border-top:1px solid var(--ink); padding:18px 5vw; display:flex; justify-content:space-between; gap:15px;
+    font:10px ui-monospace,monospace; letter-spacing:.1em; text-transform:uppercase; }
+  .ticker { position:fixed; right:-36px; top:48%; transform:rotate(90deg); font:10px ui-monospace,monospace; letter-spacing:.2em; opacity:.45; }
+  @media(max-width:650px) { .panel { grid-template-columns:1fr; } .data { border-left:0; border-top:1px solid var(--ink); min-height:260px; } .visual{min-height:260px;} footer{flex-wrap:wrap;} }
+  @media(prefers-reduced-motion:reduce) { *,*:before,*:after { animation:none!important; } }
+</style>
+</head>
+<body>
+<header class="top"><span>Field Notes / 000—∞</span><span id="clock">LOCAL TIME: --:--:--</span></header>
+<main>
+  <div class="eyebrow">An instrument for observing the unobservable</div>
+  <h1>The <span>quiet</span><br>between.</h1>
+  <p class="intro">Somewhere, something extremely ordinary is happening with absolutely no audience. This page is here to document it.</p>
+  <section class="panel" aria-live="polite">
+    <div class="visual"><div class="orbit"></div><div class="core"></div></div>
+    <div class="data">
+      <div>
+        <div class="label">Current recorded phenomenon</div>
+        <div class="reading" id="phenomenon">A spoon considering Tuesday.</div>
+        <p class="note" id="description">It has not made a decision. The room remains politely unaware.</p>
+      </div>
+      <button id="next">Observe another →</button>
+    </div>
+  </section>
+  <div class="eyebrow" id="index">Observation 0001 · Confidence: questionable</div>
+</main>
+<div class="ticker">NO ACTION REQUIRED · NO ACTION REQUIRED ·</div>
+<footer><span>Institute for Minor Mysteries</span><span>Established approximately five minutes ago</span></footer>
+<script>
+const records = [
+ ["A spoon considering Tuesday.","It has not made a decision. The room remains politely unaware."],
+ ["A cloud forgetting its password.","Several birds have offered suggestions. None were accepted."],
+ ["The suspiciously patient comma.","It is waiting for the sentence to come back."],
+ ["A staircase remembering rain.","The memory is mostly sound, with a little bit of blue."],
+ ["One extremely distant refrigerator.","Its hum has been classified as a small, private ocean."],
+ ["A sock practicing invisibility.","Results are inconclusive, though the laundry basket is impressed."],
+ ["The moon's spare button.","Kept in a jar marked 'probably important'."],
+ ["A chair facing the wrong century.","It says the view is better from here."],
+ ["Seven grains of almost-sand.","They have declined to elaborate."],
+ ["A hallway holding its breath.","Nothing is coming. It just likes the quiet."]
+];
+let count = 1, previous = -1;
+function observe() {
+ let n; do { n = Math.floor(Math.random()*records.length); } while(n===previous);
+ previous=n; count++;
+ document.getElementById('phenomenon').textContent=records[n][0];
+ document.getElementById('description').textContent=records[n][1];
+ document.getElementById('index').textContent=`Observation ${String(count).padStart(4,'0')} · Confidence: questionable`;
+}
+document.getElementById('next').addEventListener('click', observe);
+function tick(){ document.getElementById('clock').textContent='LOCAL TIME: '+new Date().toLocaleTimeString(); }
+tick(); setInterval(tick,1000);
+</script>
+</body>
+</html>
